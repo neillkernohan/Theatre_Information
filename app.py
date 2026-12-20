@@ -999,8 +999,8 @@ def GetShowDetail():
             time_phrase = "by the same point in their run"
             comp_phrase = f"'{show_name}' ended at {round(projected_tickets/float(prev_tickets),1)}× projected tickets and {round(projected_revenue/float(prev_revenue),1)}× projected revenue."
         message3 = (
-            f"The last show of type '{show_type}', '{prev_show}', had sold "
-            f"{int(prev_tickets):,} tickets and made ${float(prev_revenue):,.2f} {time_phrase}. "
+            f"The last show of type '{show_type}', '{prev_show}', had "
+            f"{int(prev_tickets):,} projected tickets and ${float(prev_revenue):,.2f} in projected revenue {time_phrase}. "
             f"{comp_phrase}"
         )
     else:
