@@ -934,6 +934,15 @@ def GetShowDetail():
     total_sold   = int(totals[3]) if totals[3] else 0
     revenue      = float(financials[0]) if financials[0] else 0.0
 
+    # Projected tickets/revenue (sold + reserved) for this show, taken from the
+    # overall ranking results so the comparison boxes match the ranking tables.
+    projected_tickets = next((int(r[2]) for r in all_tkts if r[0] == show_name and r[2] is not None), None)
+    if projected_tickets is None:
+        projected_tickets = int(totals[5]) if totals[5] else total_sold
+    projected_revenue = next((float(r[2]) for r in all_rev if r[0] == show_name and r[2] is not None), None)
+    if projected_revenue is None:
+        projected_revenue = revenue + sum(float(r[2] or 0) for r in per_rev)
+
     # Compute messages
     now = datetime.now()
     is_before  = opening_date and now < opening_date
@@ -958,8 +967,8 @@ def GetShowDetail():
         message1 = (
             f"Other shows of the type '{show_type}' {verb} an average of "
             f"{round(avg_tickets)} tickets and made ${avg_revenue:,.2f} {phase}. "
-            f"'{show_name}' is at {round(total_sold/avg_tickets,1)}× average tickets sold "
-            f"and {round(revenue/avg_revenue,1)}× average revenue."
+            f"'{show_name}' is at {round(projected_tickets/avg_tickets,1)}× average projected tickets "
+            f"and {round(projected_revenue/avg_revenue,1)}× average projected revenue."
         )
     else:
         message1 = ''
@@ -968,11 +977,11 @@ def GetShowDetail():
         if show_name == top_ticket_show[0]:
             message2 = f"'{show_name}' is the top-rated show for this category."
         else:
-            pct_tkts = round(total_sold / float(top_ticket_show[1]) * 100, 1)
-            pct_rev  = round(revenue / float(top_revenue_show[1]) * 100, 1)
+            pct_tkts = round(projected_tickets / float(top_ticket_show[1]) * 100, 1)
+            pct_rev  = round(projected_revenue / float(top_revenue_show[1]) * 100, 1)
             message2 = (
-                f"'{show_name}' is at {pct_tkts}% of the ticket sales and {pct_rev}% of "
-                f"the revenue of the top-rated show in this category, '{top_ticket_show[0]}'."
+                f"'{show_name}' is at {pct_tkts}% of the projected ticket sales and {pct_rev}% of "
+                f"the projected revenue of the top-rated show in this category, '{top_ticket_show[0]}'."
             )
     else:
         message2 = ''
@@ -982,16 +991,16 @@ def GetShowDetail():
         abs_days = abs(int(days_diff))
         if is_before:
             time_phrase = f"{abs_days} days before opening"
-            comp_phrase = f"'{show_name}' is at {round(total_sold/float(prev_tickets),1)}× tickets sold and {round(revenue/float(prev_revenue),1)}× revenue right now."
+            comp_phrase = f"'{show_name}' is at {round(projected_tickets/float(prev_tickets),1)}× projected tickets and {round(projected_revenue/float(prev_revenue),1)}× projected revenue right now."
         elif is_running:
             time_phrase = f"{abs_days} days into their run"
-            comp_phrase = f"'{show_name}' is at {round(total_sold/float(prev_tickets),1)}× tickets sold and {round(revenue/float(prev_revenue),1)}× revenue right now."
+            comp_phrase = f"'{show_name}' is at {round(projected_tickets/float(prev_tickets),1)}× projected tickets and {round(projected_revenue/float(prev_revenue),1)}× projected revenue right now."
         else:
             time_phrase = "by the same point in their run"
-            comp_phrase = f"'{show_name}' ended at {round(total_sold/float(prev_tickets),1)}× tickets sold and {round(revenue/float(prev_revenue),1)}× revenue."
+            comp_phrase = f"'{show_name}' ended at {round(projected_tickets/float(prev_tickets),1)}× projected tickets and {round(projected_revenue/float(prev_revenue),1)}× projected revenue."
         message3 = (
-            f"The last show of type '{show_type}', '{prev_show}', had sold "
-            f"{int(prev_tickets):,} tickets and made ${float(prev_revenue):,.2f} {time_phrase}. "
+            f"The last show of type '{show_type}', '{prev_show}', had "
+            f"{int(prev_tickets):,} projected tickets and ${float(prev_revenue):,.2f} in projected revenue {time_phrase}. "
             f"{comp_phrase}"
         )
     else:
